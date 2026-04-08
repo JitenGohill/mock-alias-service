@@ -1,0 +1,12 @@
+node_modules
+server/node_modules
+server/dist
+server/data
+ui/node_modules
+ui/dist
+.git
+.env
+*.db
+*.db-wal
+*.db-shm
+.DS_Store

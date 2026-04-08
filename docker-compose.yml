@@ -1,0 +1,13 @@
+services:
+  mock-alias:
+    build: .
+    ports:
+      - "4001:4001"
+    environment:
+      - PORT=4001
+      - DB_PATH=/app/server/data/alias.db
+    volumes:
+      - alias-data:/app/server/data
+
+volumes:
+  alias-data:

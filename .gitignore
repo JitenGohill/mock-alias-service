@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Build output
+server/dist/
+ui/dist/
+
+# Database
+server/data/
+*.db
+*.db-wal
+*.db-shm
+
+# Environment
+.env
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
