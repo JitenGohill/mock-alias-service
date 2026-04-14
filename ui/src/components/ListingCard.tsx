@@ -1,8 +1,10 @@
+import { useState } from "react";
 import type { ListingWithCatalog } from "../hooks/useListings";
 import { StatusBadge } from "./StatusBadge";
 
 interface ListingCardProps {
   listing: ListingWithCatalog;
+  onRefresh: () => void;
 }
 
 function formatPrice(priceCents: number | string): string {
@@ -26,8 +28,54 @@ function formatDate(iso: string): string {
   }
 }
 
-export function ListingCard({ listing }: ListingCardProps) {
+export function ListingCard({ listing, onRefresh }: ListingCardProps) {
   const catalog = listing.catalog;
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const priceCents =
+    typeof listing.price_cents === "string"
+      ? parseInt(listing.price_cents, 10)
+      : listing.price_cents;
+  const canSimulate = Boolean(
+    listing.id && listing.catalog_id && listing.size && Number.isFinite(priceCents) && priceCents > 0,
+  );
+
+  const handleSimulateSale = async () => {
+    if (!canSimulate || isSubmitting) {
+      return;
+    }
+
+    setIsSubmitting(true);
+    setNotice(null);
+    setError(null);
+
+    try {
+      const response = await fetch("/__scenario/seed/order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          listing_id: listing.id,
+          catalog_id: listing.catalog_id,
+          size: listing.size,
+          price_cents: priceCents,
+        }),
+      });
+
+      if (!response.ok) {
+        const text = await response.text();
+        throw new Error(text || `HTTP ${response.status}`);
+      }
+
+      setNotice("Sale simulated");
+      onRefresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to simulate sale");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   return (
     <div
@@ -107,6 +155,30 @@ export function ListingCard({ listing }: ListingCardProps) {
       </div>
 
       {/* Footer */}
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px" }}>
+        <button
+          type="button"
+          onClick={() => {
+            void handleSimulateSale();
+          }}
+          disabled={!canSimulate || isSubmitting}
+          style={{
+            border: "none",
+            borderRadius: "8px",
+            padding: "8px 12px",
+            backgroundColor: !canSimulate || isSubmitting ? "#9ca3af" : "#0f766e",
+            color: "#fff",
+            fontSize: "12px",
+            fontWeight: 600,
+            cursor: !canSimulate || isSubmitting ? "not-allowed" : "pointer",
+          }}
+        >
+          {isSubmitting ? "Simulating..." : "Simulate Sale"}
+        </button>
+        {notice ? <span style={{ fontSize: "12px", color: "#166534" }}>{notice}</span> : null}
+      </div>
+      {error ? <div style={{ fontSize: "12px", color: "#b91c1c" }}>{error}</div> : null}
+
       <div
         style={{
           fontSize: "11px",

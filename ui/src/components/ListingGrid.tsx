@@ -3,10 +3,13 @@ import { ListingCard } from "./ListingCard";
 
 interface ListingGridProps {
   listings: ListingWithCatalog[];
+  onRefresh: () => void;
 }
 
-export function ListingGrid({ listings }: ListingGridProps) {
-  if (listings.length === 0) {
+export function ListingGrid({ listings, onRefresh }: ListingGridProps) {
+  const liveListings = listings.filter((listing) => listing.status === "LISTING_STATUS_ACTIVE");
+
+  if (liveListings.length === 0) {
     return (
       <div
         style={{
@@ -32,8 +35,8 @@ export function ListingGrid({ listings }: ListingGridProps) {
         gap: "16px",
       }}
     >
-      {listings.map((listing) => (
-        <ListingCard key={listing.id} listing={listing} />
+      {liveListings.map((listing) => (
+        <ListingCard key={listing.id} listing={listing} onRefresh={onRefresh} />
       ))}
     </div>
   );

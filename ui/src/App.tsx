@@ -109,7 +109,7 @@ function App() {
             Error: {error}
           </div>
         ) : (
-          <ListingGrid listings={listings} />
+          <ListingGrid listings={listings} onRefresh={refresh} />
         )}
       </main>
     </div>
